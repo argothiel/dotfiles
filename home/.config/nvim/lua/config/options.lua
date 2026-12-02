@@ -20,7 +20,6 @@ vim.g.clipboard = {
 }
 vim.filetype.add({
   filename = {
-    ["SConstruct"] = "python",
     ["SConscript"] = "python",
   },
 })

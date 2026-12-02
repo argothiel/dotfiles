@@ -12,9 +12,6 @@ end
 -- bootstrap lazy.nvim, LazyVim and your plugins
 require('config.lazy')
 
--- Enable built-in LSP servers (configs loaded from lsp/*.lua)
-vim.lsp.enable('pylsp')
-
 -- Use Neovim's built-in LSP completion (no external completion plugins)
 
 -- vim.lsp.completion feeds the popup through vim.fn.complete(), which runs in
@@ -95,7 +92,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
       return
     end
 
-    vim.bo[args.buf].omnifunc = 'v:lua.vim.lsp.omnifunc'
     if client:supports_method('textDocument/completion') then
       vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
       for _, key in ipairs({ '<BS>', '<C-w>', '<C-u>' }) do
@@ -123,5 +119,3 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 vim.o.exrc = true
-
-vim.lsp.enable('clangd')

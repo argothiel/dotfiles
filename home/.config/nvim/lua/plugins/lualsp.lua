@@ -12,17 +12,7 @@ return {
           }
         }
       },
-      pylsp = {
-        settings = {
-          pylsp = {
-            plugins = {
-              pycodestyle = {
-                maxLineLength = 100,
-              },
-            },
-          },
-        },
-      },
+      pylsp = true,
       clangd = {
         mason = false, -- don't auto-install/manage clangd via Mason
         cmd = require('config.clangd').cmd,

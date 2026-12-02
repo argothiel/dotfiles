@@ -16,6 +16,12 @@ vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
   change_detection = { notify = false },
+  git = {
+    -- Fetch plugins over HTTPS. The explicit port keeps the global
+    -- url.git@github.com:.insteadOf rewrite from switching them to SSH,
+    -- where GitHub resets bursts of parallel connections.
+    url_format = 'https://github.com:443/%s.git',
+  },
   spec = {
     -- add LazyVim and import its plugins
     { "LazyVim/LazyVim", import = "lazyvim.plugins" },
@@ -52,3 +58,49 @@ require("lazy").setup({
     },
   },
 })
+
+-- Repeated U presses share the current update-all run.
+do
+  local commands = require("lazy.view.commands").commands
+  local update = commands.update
+  local active
+
+  commands.update = function(opts)
+    if opts and opts.plugins then
+      return update(opts)
+    end
+    if active and active:is_running() then
+      if opts and opts.wait then
+        active:wait()
+      end
+      return active
+    end
+    active = update(opts)
+    return active
+  end
+end
+
+-- Run Lazy tasks for the same plugin one at a time, so overlapping runs
+-- (repeated update/sync presses, the update checker) never run git in the
+-- same plugin directory at once.
+do
+  local Async = require("lazy.async")
+  local Task = require("lazy.manage.task")
+  local new_task = Task.new
+  local busy = {} ---@type table<string, true>
+
+  Task.new = function(plugin, name, run, opts)
+    return new_task(plugin, name, function(task, task_opts)
+      local key = plugin.dir or plugin.name
+      while busy[key] do
+        Async.sleep(50)
+      end
+      busy[key] = true
+      local ok, err = pcall(run, task, task_opts)
+      busy[key] = nil
+      if not ok then
+        error(err, 0)
+      end
+    end, opts)
+  end
+end
