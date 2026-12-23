@@ -1,0 +1,13 @@
+# Fish universal variables and files installed by Fisher are local state.
+/home/.config/fish/fish_variables
+/home/.config/fish/functions/fisher.fish
+/home/.config/fish/completions/fisher.fish
+/home/.config/fish/functions/nvm.fish
+/home/.config/fish/functions/_nvm_*.fish
+/home/.config/fish/conf.d/nvm.fish
+/home/.config/fish/completions/nvm.fish
+/home/.config/fish/functions/fzf_configure_bindings.fish
+/home/.config/fish/functions/_fzf_*.fish
+/home/.config/fish/conf.d/fzf.fish
+/home/.config/fish/completions/fzf_configure_bindings.fish
+/home/.config/fish/completions/copilot.fish

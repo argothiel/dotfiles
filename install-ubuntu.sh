@@ -1,22 +1,25 @@
-sudo apt update
+#!/usr/bin/env bash
+set -euo pipefail
 
-sudo ln -fs /usr/share/zoneinfo/Europe/Warsaw /etc/localtime
-sudo DEBIAN_FRONTEND=noninteractive apt -y install bash colortest curl fish fzf git git-delta grep libfuse2 lsd nfs-common podman putty-tools python-is-python3 python3-pip rclone ripgrep tzdata wget \
+[[ $EUID == 0 ]] || { echo 'Run this script from a root shell.' >&2; exit 1; }
+
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get -y install bash bat colortest curl fish fzf git git-delta grep jq libfuse2 lsd nfs-common podman putty-tools python-is-python3 python3-pip rclone ripgrep tmux tzdata wget xsel \
   clang clangd g++ gdb cmake \
   golang-go ruby nodejs npm luarocks cargo composer php openjdk-21-jdk-headless \
-  apt-transport-https ca-certificates gnupg curl fd-find tree-sitter-cli \
+  apt-transport-https ca-certificates gnupg fd-find tree-sitter-cli \
   python3-jenkinsapi python3-venv
 
-curl https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg
-echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" | sudo tee -a /etc/apt/sources.list.d/google-cloud-sdk.list
+download_dir=$(mktemp -d)
+trap 'rm -rf -- "$download_dir"' EXIT
+curl --fail --silent --show-error --location https://packages.cloud.google.com/apt/doc/apt-key.gpg -o "$download_dir/cloud.asc"
+gpg --batch --yes --dearmor -o "$download_dir/cloud.gpg" "$download_dir/cloud.asc"
+install -m 644 "$download_dir/cloud.gpg" /usr/share/keyrings/cloud.google.gpg
+printf '%s\n' 'deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main' > /etc/apt/sources.list.d/google-cloud-sdk.list
 
-sudo apt update && sudo apt install google-cloud-cli
-gcloud init
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get -y install google-cloud-cli
 
-sudo npm install -g neovim
+npm install -g neovim
 
-echo chsh -s /usr/bin/fish
-chsh -s /usr/bin/fish
-
-fish_add_path ~/bin
-fish -c 'set -Ux EDITOR nvim'
+echo 'System packages installed. Run install.sh as your regular user next.'
