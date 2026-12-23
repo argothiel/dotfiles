@@ -2,6 +2,6 @@ test -f ~/.sh_paths && source ~/.sh_paths
 test -f ~/.sh_aliases && source ~/.sh_aliases
 test -f ~/.sh_secrets && source ~/.sh_secrets
 
-ssh-add
+# Use the session's SSH_AUTH_SOCK; load keys with ssh-add when needed.
 
 test -f ~/.shrc.local && source ~/.shrc.local

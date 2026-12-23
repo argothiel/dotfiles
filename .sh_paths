@@ -1,1 +1,6 @@
-test -d "$HOME/bin" && export PATH="$HOME/bin:$PATH"
+if [ -d "$HOME/bin" ]; then
+    case ":$PATH:" in
+        *":$HOME/bin:"*) ;;
+        *) export PATH="$HOME/bin:$PATH" ;;
+    esac
+fi

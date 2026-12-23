@@ -99,6 +99,4 @@ fi
 
 [ -f ~/.fzf.bash ] && source ~/.fzf.bash
 
-eval $(ssh-agent)
-
-test ~/.shrc && source ~/.shrc
+[ -r "$HOME/.shrc" ] && source "$HOME/.shrc"
