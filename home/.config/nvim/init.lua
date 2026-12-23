@@ -1,11 +1,18 @@
 do
-  local log_file, log_error = io.open(vim.lsp.log.get_filename(), 'w')
-  if log_file then
-    local _, close_error = log_file:close()
-    log_error = close_error
-  end
-  if log_error then
-    vim.notify('Failed to clear the previous LSP log: ' .. log_error, vim.log.levels.WARN)
+  local processes = vim.fn.systemlist({ 'pgrep', '-x', 'nvim' })
+  local status = vim.v.shell_error
+  if status == 0 or status == 1 then
+    local another_instance = vim.iter(processes):any(function(pid)
+      return tonumber(pid) ~= vim.fn.getpid()
+    end)
+    if not another_instance then
+      local _, log_error, error_code = os.remove(vim.lsp.log.get_filename())
+      if log_error and error_code ~= 2 then
+        vim.notify('Failed to remove the previous LSP log: ' .. log_error, vim.log.levels.WARN)
+      end
+    end
+  else
+    vim.notify('Could not check running Neovim instances; keeping the LSP log', vim.log.levels.WARN)
   end
 end
 
@@ -104,8 +111,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
     end
   end,
 })
-
-vim.cmd('colorscheme catppuccin')
 
 -- vim.diagnostic.config({ update_in_insert = true })
 

@@ -46,7 +46,7 @@ end
 
 local function run_standalone_rustc(bufnr)
   local filename = vim.api.nvim_buf_get_name(bufnr)
-  if filename == '' or has_project_file(filename) then
+  if filename == '' or has_project_file(filename) or vim.bo[bufnr].modified then
     return
   end
 
@@ -97,16 +97,19 @@ local function standalone_root_dir(default_root_dir, standalone_files)
     end
 
     local file_dir = vim.fs.dirname(filename)
-    standalone_files[file_dir] = filename
+    standalone_files[file_dir] = standalone_files[file_dir] or {}
+    if not vim.list_contains(standalone_files[file_dir], filename) then
+      table.insert(standalone_files[file_dir], filename)
+    end
     on_dir(file_dir)
   end
 end
 
 local function standalone_before_init(default_before_init, standalone_files)
   return function(init_params, config)
-    local standalone_file = standalone_files[config.root_dir]
-    if standalone_file then
-      config.settings['rust-analyzer'].linkedProjects = { standalone_file }
+    local files = standalone_files[config.root_dir]
+    if files then
+      config.settings['rust-analyzer'].linkedProjects = vim.deepcopy(files)
       config.settings['rust-analyzer'].check = {
         enable = false,
       }
@@ -115,10 +118,20 @@ local function standalone_before_init(default_before_init, standalone_files)
   end
 end
 
-local function standalone_on_attach(default_on_attach)
+local function standalone_on_attach(default_on_attach, standalone_files)
   return function(client, bufnr)
     if default_on_attach then
       default_on_attach(client, bufnr)
+    end
+
+    -- A reused client has already initialized; tell it about newly opened files.
+    local files = standalone_files[client.config.root_dir]
+    if files then
+      local settings = client.config.settings
+      if not vim.deep_equal(settings['rust-analyzer'].linkedProjects, files) then
+        settings['rust-analyzer'].linkedProjects = vim.deepcopy(files)
+        client:notify('workspace/didChangeConfiguration', { settings = settings })
+      end
     end
 
     run_standalone_rustc(bufnr)
@@ -139,7 +152,7 @@ return {
         mason = false,
         root_dir = standalone_root_dir(default_config.root_dir, standalone_files),
         before_init = standalone_before_init(default_config.before_init, standalone_files),
-        on_attach = standalone_on_attach(default_config.on_attach),
+        on_attach = standalone_on_attach(default_config.on_attach, standalone_files),
         settings = {
           ['rust-analyzer'] = {
             check = {

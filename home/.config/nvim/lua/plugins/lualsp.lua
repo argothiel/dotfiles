@@ -12,7 +12,18 @@ return {
           }
         }
       },
-      pylsp = true,
+      pylsp = {
+        root_markers = { 'pyproject.toml', 'setup.py', 'setup.cfg', 'requirements.txt', '.git' },
+        settings = {
+          pylsp = {
+            plugins = {
+              pycodestyle = {
+                maxLineLength = 100,
+              },
+            },
+          },
+        },
+      },
       clangd = {
         mason = false, -- don't auto-install/manage clangd via Mason
         cmd = require('config.clangd').cmd,
