@@ -30,7 +30,7 @@
   tool = nvim
 
 [difftool "nvim"]
-  cmd = nvim -d $LOCAL $REMOTE
+  cmd = nvim -d \"$LOCAL\" \"$REMOTE\"
 
 [pull]
   rebase = true
